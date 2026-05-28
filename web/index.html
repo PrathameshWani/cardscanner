@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Card Scanner — Phase 1 Test</title>
+  <style>
+    body { font-family: monospace; padding: 2rem; background: #0f0f0f; color: #00ff88; }
+    #log { margin-top: 1rem; white-space: pre; }
+    button { background: #00ff88; color: #000; border: none;
+             padding: 0.5rem 1.5rem; cursor: pointer; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h2>Phase 1 — WASM Hello World</h2>
+  <button onclick="runTest()">Run WASM Test</button>
+  <div id="log"></div>
+
+  <!-- Load Emscripten glue -->
+  <script src="./wasm/scanner.js"></script>
+
+  <script>
+    let wasmModule = null;
+
+    // Initialize WASM module on page load
+    CardScannerModule().then((mod) => {
+      wasmModule = mod;
+      log('✅ WASM Module loaded successfully');
+    });
+
+    function runTest() {
+      if (!wasmModule) { log('❌ Module not ready yet'); return; }
+
+      // Test 1: Call add()
+      const result = wasmModule._add(35, 30);
+      log(`add(10, 30) = ${result}`);
+
+      // Test 2: Call greet() — returns a string pointer
+      const ptr = wasmModule._greet();
+      const message = wasmModule.UTF8ToString(ptr);
+      log(`greet() = "${message}"`);
+
+      log('\n✅ Phase 1 Complete — WASM is working!');
+    }
+
+    function log(msg) {
+      document.getElementById('log').textContent += msg + '\n';
+    }
+  </script>
+</body>
+</html>
